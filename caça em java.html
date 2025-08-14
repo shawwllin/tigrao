@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎰 Vai te falir da estrela</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slot-machine {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 3px solid #ffd700;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .title {
+            text-align: center;
+            color: #ffd700;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .reels-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+            background: #000;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #333;
+        }
+
+        .reel {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, #2a2a40, #1a1a30);
+            border: 2px solid #444;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reel.spinning {
+            animation: spin 0.1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .bet-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+
+        .bet-controls button {
+            background: #ffd700;
+            border: none;
+            border-radius: 5px;
+            width: 30px;
+            height: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .bet-controls button:hover {
+            background: #ffed4e;
+            transform: scale(1.1);
+        }
+
+        .spin-button {
+            background: linear-gradient(145deg, #ff6b6b, #ee5a52);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255,107,107,0.4);
+            text-transform: uppercase;
+        }
+
+        .spin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(255,107,107,0.6);
+        }
+
+        .spin-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .info-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            color: white;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message.win {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: white;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .message.lose {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .message.neutral {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .payout-table {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            color: white;
+        }
+
+        .payout-table h3 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .payout-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="slot-machine">
+        <h1 class="title">🎰 CAÇA-NÍQUEL</h1>
+        
+        <div class="reels-container">
+            <div class="reel" id="reel1">🍒</div>
+            <div class="reel" id="reel2">🍋</div>
+            <div class="reel" id="reel3">🍊</div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-item">
+                <div class="info-label">Créditos</div>
+                <div class="info-value" id="credits">1000</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Aposta</div>
+                <div class="info-value" id="bet-amount">10</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="bet-controls">
+                <button id="bet-down">-</button>
+                <span style="color: white; font-weight: bold;">Aposta</span>
+                <button id="bet-up">+</button>
+            </div>
+            
+            <button class="spin-button" id="spin-btn">🎰 GIRAR</button>
+        </div>
+
+        <div class="message neutral" id="message">
+            Boa sorte! Faça sua aposta e gire os rolos! 🍀
+        </div>
+
+        <div class="payout-table">
+            <h3>💰 Tabela de Prêmios</h3>
+            <div class="payout-row">
+                <span>🍒🍒🍒</span>
+                <span>50x</span>
+            </div>
+            <div class="payout-row">
+                <span>🍋🍋🍋</span>
+                <span>25x</span>
+            </div>
+            <div class="payout-row">
+                <span>🍊🍊🍊</span>
+                <span>20x</span>
+            </div>
+            <div class="payout-row">
+                <span>⭐⭐⭐</span>
+                <span>100x</span>
+            </div>
+            <div class="payout-row">
+                <span>💎💎💎</span>
+                <span>200x</span>
+            </div>
+            <div class="payout-row">
+                <span>2 iguais</span>
+                <span>2x</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const emojis = ['🍒', '🍋', '🍊', '⭐', '💎', '🔔', '🍇', '🍉'];
+        let credits = 1000;
+        let currentBet = 10;
+        let isSpinning = false;
+
+        const reels = [
+            document.getElementById('reel1'),
+            document.getElementById('reel2'),
+            document.getElementById('reel3')
+        ];
+
+        const creditsDisplay = document.getElementById('credits');
+        const betDisplay = document.getElementById('bet-amount');
+        const messageDisplay = document.getElementById('message');
+        const spinButton = document.getElementById('spin-btn');
+        const betUpButton = document.getElementById('bet-up');
+        const betDownButton = document.getElementById('bet-down');
+
+        function updateDisplay() {
+            creditsDisplay.textContent = credits;
+            betDisplay.textContent = currentBet;
+        }
+
+        function showMessage(text, type = 'neutral') {
+            messageDisplay.textContent = text;
+            messageDisplay.className = `message ${type}`;
+        }
+
+        function getRandomEmoji() {
+            return emojis[Math.floor(Math.random() * emojis.length)];
+        }
+
+        function calculateWin(results) {
+            const [r1, r2, r3] = results;
+            
+            // Três iguais
+            if (r1 === r2 && r2 === r3) {
+                switch (r1) {
+                    case '💎': return currentBet * 200;
+                    case '⭐': return currentBet * 100;
+                    case '🍒': return currentBet * 50;
+                    case '🍋': return currentBet * 25;
+                    case '🍊': return currentBet * 20;
+                    default: return currentBet * 15;
+                }
+            }
+            
+            // Dois iguais
+            if (r1 === r2 || r2 === r3 || r1 === r3) {
+                return currentBet * 2;
+            }
+            
+            return 0;
+        }
+
+        function spin() {
+            if (isSpinning || credits < currentBet) {
+                if (credits < currentBet) {
+                    showMessage('Créditos insuficientes! 💸', 'lose');
+                }
+                return;
+            }
+
+            isSpinning = true;
+            credits -= currentBet;
+            updateDisplay();
+            
+            spinButton.disabled = true;
+            spinButton.textContent = '🌪️ GIRANDO...';
+            
+            // Adiciona animação de giro
+            reels.forEach(reel => {
+                reel.classList.add('spinning');
+            });
+
+            showMessage('🎲 Girando os rolos...', 'neutral');
+
+            // Simula o tempo de giro
+            let spinCount = 0;
+            const spinInterval = setInterval(() => {
+                reels.forEach(reel => {
+                    reel.textContent = getRandomEmoji();
+                });
+                
+                spinCount++;
+                if (spinCount > 20) { // Para após algumas iterações
+                    clearInterval(spinInterval);
+                    finishSpin();
+                }
+            }, 100);
+        }
+
+        function finishSpin() {
+            // Para a animação
+            reels.forEach(reel => {
+                reel.classList.remove('spinning');
+            });
+
+            // Define os resultados finais
+            const results = reels.map(() => getRandomEmoji());
+            reels.forEach((reel, index) => {
+                reel.textContent = results[index];
+            });
+
+            const winAmount = calculateWin(results);
+            
+            if (winAmount > 0) {
+                credits += winAmount;
+                const multiplier = winAmount / currentBet;
+                showMessage(`🎉 GANHOU! +${winAmount} créditos (${multiplier}x)`, 'win');
+            } else {
+                showMessage('😢 Não foi dessa vez! Tente novamente!', 'lose');
+            }
+
+            updateDisplay();
+            
+            // Reativa o botão
+            isSpinning = false;
+            spinButton.disabled = false;
+            spinButton.textContent = '🎰 GIRAR';
+
+            // Game over check
+            if (credits < currentBet && credits < 10) {
+                showMessage('💀 Fim de jogo! Recarregue a página para jogar novamente.', 'lose');
+                spinButton.disabled = true;
+            }
+        }
+
+        // Event listeners
+        spinButton.addEventListener('click', spin);
+
+        betUpButton.addEventListener('click', () => {
+            if (currentBet < credits && currentBet < 100) {
+                currentBet += 10;
+                updateDisplay();
+            }
+        });
+
+        betDownButton.addEventListener('click', () => {
+            if (currentBet > 10) {
+                currentBet -= 10;
+                updateDisplay();
+            }
+        });
+
+        // Permite girar com Enter
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                spin();
+            }
+        });
+
+        // Inicializa o display
+        updateDisplay();
+    </script>
+</body>
+</html>
